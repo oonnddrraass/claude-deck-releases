@@ -1,145 +1,147 @@
 # Claude Deck
 
-**Vzdálené ovládání Claude Code z telefonu, tabletu i prohlížeče.** Claude Code sessions běží na tvém Macu (experimentálně i na Windows) a Claude Deck ti je zpřístupní odkudkoli: zakládáš je, píšeš Claudovi, schvaluješ nástroje, díváš se na změny v kódu a dostáváš notifikace, když na tebe něco čeká.
+**Remote control for Claude Code from your phone, tablet or browser.** Your Claude Code sessions run on your Mac (Windows is experimental), and Claude Deck lets you reach them from anywhere: start them, talk to Claude, approve tools, review code changes and get notified when something needs you.
 
-Tohle repozitář obsahuje **instalační balíčky** a návod. Stažení: [Releases](https://github.com/oonnddrraass/claude-deck-releases/releases).
+This repository holds the **installation packages** and this guide. Downloads: [Releases](https://github.com/oonnddrraass/claude-deck-releases/releases).
 
-> **Stav: beta.** Na Macu je Deck v každodenním provozu. **Windows je experimentální** – instalace i provoz zatím nebyly ověřené na skutečném počítači; zpětnou vazbu uvítáme v [Issues](https://github.com/oonnddrraass/claude-deck-releases/issues).
+> **Status: beta.** On the Mac, Deck is in daily use. **Windows is experimental** – installation and day-to-day use have not been verified on a real machine yet; feedback is welcome in [Issues](https://github.com/oonnddrraass/claude-deck-releases/issues).
+>
+> **Language:** the app's interface is in **Czech**. Menu names below are given in Czech with an English translation, e.g. **Nastavení › O aplikaci** (Settings › About).
 
-## Obsah
+## Contents
 
-- [Co Claude Deck umí](#co-claude-deck-umí)
-- [Jak to funguje](#jak-to-funguje)
-- [Co potřebuješ](#co-potřebuješ)
-- [Instalace na Mac](#instalace-na-mac)
-- [Instalace na Windows (beta)](#instalace-na-windows-beta)
-- [Přístup z telefonu přes Tailscale](#přístup-z-telefonu-přes-tailscale)
-- [Spárování zařízení](#spárování-zařízení)
-- [Aktualizace](#aktualizace)
-- [Bezpečnost a soukromí](#bezpečnost-a-soukromí)
-- [Kde jsou data](#kde-jsou-data)
-- [Odinstalace](#odinstalace)
-- [Řešení problémů](#řešení-problémů)
+- [What Claude Deck does](#what-claude-deck-does)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Install on macOS](#install-on-macos)
+- [Install on Windows (beta)](#install-on-windows-beta)
+- [Access from your phone with Tailscale](#access-from-your-phone-with-tailscale)
+- [Pairing devices](#pairing-devices)
+- [Updates](#updates)
+- [Security and privacy](#security-and-privacy)
+- [Where the data lives](#where-the-data-lives)
+- [Uninstall](#uninstall)
+- [Troubleshooting](#troubleshooting)
 
-## Co Claude Deck umí
+## What Claude Deck does
 
-- **Sessions odkudkoli** – zakládej Claude Code sessions ve svých projektech, piš Claudovi, posílej mu fotky, soubory a videa, vracej se ke starším konverzacím. Každá session může běžet ve vlastním git worktree, takže jich může pracovat víc najednou.
-- **Schvalování** – dotazy na povolení nástrojů, otázky a plány schvaluješ jedním klepnutím; push do gitu vždy potvrzuješ ty.
-- **Notifikace** – push notifikace na iPhone, iPad i do prohlížeče, když Claude skončí nebo na tebe čeká. Stejně tak tečka a zvuk v otevřené aplikaci.
-- **Kód pod kontrolou** – záložky Změny (diff), Soubory, Terminál a Náhled běžícího dev serveru; stav pull requestů a CI, komentáře z review, automatická oprava padajícího CI.
-- **Organizace** – skupiny, barvy, podřízené sessions, fulltextové hledání v konverzacích, šablony, plánované a opakované úkoly.
-- **Claude Code nastavení** – MCP servery (přihlášení, vypnutí), pravidla povolení, CLAUDE.md a paměť, hooky, výběr modelu.
-- **Limity** – spotřeba tokenů a 5hodinové okno předplatného.
-- **Velká obrazovka** – na počítači sloupce a panely vedle sebe, klávesové zkratky, ⌘K paleta.
-- **iOS simulátor** (Mac) – náhled simulátoru s ovládáním přímo v session, která s ním pracuje.
+- **Sessions from anywhere** – start Claude Code sessions in your projects, chat with Claude, send photos, files and videos, and pick up older conversations. Each session can run in its own git worktree, so several can work in parallel.
+- **Approvals** – tool permission requests, questions and plans are answered with one tap; a `git push` always needs your confirmation.
+- **Notifications** – push notifications on iPhone, iPad and in the browser when Claude finishes or waits for you, plus a dot and a sound in the open app.
+- **Code at a glance** – Changes (diff), Files, Terminal and a Preview of the session's dev server; pull request and CI status, review comments, automatic fixes for failing CI.
+- **Organisation** – groups, colours, child sessions, full-text search across conversations, templates, scheduled and recurring tasks.
+- **Claude Code settings** – MCP servers (sign-in, disabling), permission rules, CLAUDE.md and memory, hooks, model choice.
+- **Usage** – token usage per session and the subscription's 5-hour window.
+- **Big screens** – on a computer, sessions side by side in columns and panes, keyboard shortcuts, a ⌘K palette.
+- **iOS Simulator** (Mac) – a live, controllable preview of the simulator right in the session that uses it.
 
-Podrobný manuál je přímo v aplikaci v záložce **Info**.
+The full manual is inside the app under **Info**.
 
-## Jak to funguje
+## How it works
 
 ```
- iPhone / iPad / prohlížeč                    tvůj Mac (nebo PC)
+ iPhone / iPad / browser                      your Mac (or PC)
  ┌──────────────────────┐   Tailscale    ┌──────────────────────────────────────┐
  │  Claude Deck (PWA)   │ ─────────────▶ │  tailscale serve  →  127.0.0.1:4317   │
  └──────────────────────┘   (HTTPS,      │  Claude Deck server                    │
-                            jen tvůj     │   └─ Claude Agent SDK → Claude Code    │
-                            tailnet)     │        (tvoje předplatné Claude)       │
+                            your own     │   └─ Claude Agent SDK → Claude Code    │
+                            tailnet)     │        (your Claude subscription)      │
                                          └──────────────────────────────────────┘
 ```
 
-- Na počítači běží **Claude Deck server** jako služba na pozadí (na Macu launchd, na Windows naplánovaná úloha). Spouští sessions přes **Claude Agent SDK** – stejný Claude Code, jaký máš v terminálu, se stejnými nastaveními, MCP servery a CLAUDE.md.
-- Claude pracuje přes tvoje **předplatné Claude** (Pro nebo Max) a přihlášení Claude Code, **nikdy přes API klíč**. Deck případné API klíče v prostředí schválně ignoruje, takže se nic neplatí navíc.
-- Server naslouchá **jen na `127.0.0.1`**. Z telefonu se k němu dostaneš přes **Tailscale** (soukromá síť mezi tvými zařízeními), nikdy z veřejného internetu.
-- Aplikace je **PWA** – webová aplikace, kterou si na iPhonu přidáš na plochu. Nic se neinstaluje z App Store.
-- Každé zařízení se jednou **spáruje** šestimístným kódem, který jde vytvořit jen přímo na počítači.
+- The **Claude Deck server** runs on your computer as a background service (launchd on the Mac, a scheduled task on Windows). It runs sessions through the **Claude Agent SDK** – the same Claude Code you use in the terminal, with the same settings, MCP servers and CLAUDE.md.
+- Claude works through your **Claude subscription** (Pro or Max) and your Claude Code sign-in, **never through an API key**. Deck deliberately ignores API keys in the environment, so nothing is billed per token.
+- The server listens **only on `127.0.0.1`**. Your phone reaches it through **Tailscale** (a private network between your devices), never from the public internet.
+- The app is a **PWA** – a web app you add to your iPhone's home screen. Nothing to install from the App Store.
+- Each device is **paired** once with a six-digit code that can only be created on the computer itself.
 
-## Co potřebuješ
+## Requirements
 
 | | |
 |---|---|
-| **Počítač** | macOS (Apple Silicon i Intel), nebo Windows 10/11 x64 (beta) |
-| **Node.js 22+** | Mac: [nodejs.org](https://nodejs.org) nebo `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS` (verze **x64**) |
-| **Claude Code** | nainstalovaný a **přihlášený k předplatnému** – jednou spusť `claude` a přihlas se |
-| **Tailscale** | na počítači i na telefonu, stejný účet – [tailscale.com](https://tailscale.com/download) |
-| **Git** | pro práci s repozitáři (Windows: `winget install Git.Git`) |
+| **Computer** | macOS (Apple Silicon or Intel), or Windows 10/11 x64 (beta) |
+| **Node.js 22+** | Mac: [nodejs.org](https://nodejs.org) or `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS` (the **x64** build) |
+| **Claude Code** | installed and **signed in to your subscription** – run `claude` once and sign in |
+| **Tailscale** | on the computer and on your phone, same account – [tailscale.com](https://tailscale.com/download) |
+| **Git** | for working with repositories (Windows: `winget install Git.Git`) |
 
-Volitelné nástroje (bez nich Deck běží, jen daná funkce chybí):
+Optional tools (Deck runs without them; only the related feature is missing):
 
-| Nástroj | K čemu |
+| Tool | Used for |
 |---|---|
-| `tmux` (Mac: `brew install tmux`) | záložka **Terminál** na Macu |
-| `ffmpeg` (`brew install ffmpeg`, `winget install Gyan.FFmpeg`) | klíčové snímky z přiložených videí |
-| `gh` / `glab` / `az` (přihlášené) | stav PR / MR, CI a komentáře (GitHub / GitLab / Azure DevOps) |
-| Xcode | iOS simulátor (jen Mac) |
+| `tmux` (Mac: `brew install tmux`) | the **Terminal** tab on the Mac |
+| `ffmpeg` (`brew install ffmpeg`, `winget install Gyan.FFmpeg`) | key frames from attached videos |
+| `gh` / `glab` / `az` (signed in) | PR / MR status, CI and comments (GitHub / GitLab / Azure DevOps) |
+| Xcode | iOS Simulator (Mac only) |
 
-## Instalace na Mac
+## Install on macOS
 
-V Terminálu:
+In Terminal:
 
 ```sh
 curl -fsSL https://github.com/oonnddrraass/claude-deck-releases/releases/latest/download/install.sh | sh
 ```
 
-Skript:
+The script:
 
-1. ověří macOS a Node.js 22+,
-2. stáhne poslední verzi pro tvůj Mac a ověří její kontrolní součet (`SHA256SUMS`),
-3. nainstaluje ji do `~/Library/Application Support/Claude Deck/app`,
-4. spustí Claude Deck jako službu (spouští se sám po přihlášení a po pádu se restartuje),
-5. vypíše **párovací kód**.
+1. checks macOS and Node.js 22+,
+2. downloads the latest version for your Mac and verifies its checksum (`SHA256SUMS`),
+3. installs it into `~/Library/Application Support/Claude Deck/app`,
+4. starts Claude Deck as a service (it starts at login and restarts after a crash),
+5. prints a **pairing code**.
 
-Konkrétní verze: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.2`. Opakované spuštění instalaci opraví nebo aktualizuje.
+A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.2`. Running the script again repairs or updates the installation.
 
-Pak otevři v prohlížeči na Macu `http://127.0.0.1:4317`, zadej kód a pokračuj [přístupem z telefonu](#přístup-z-telefonu-přes-tailscale).
+Then open `http://127.0.0.1:4317` in a browser on the Mac, enter the code and continue with [access from your phone](#access-from-your-phone-with-tailscale).
 
-Deck drží Mac vzhůru, dokud nějaká session pracuje. Se zavřeným víkem na baterii ale Mac usne.
+Deck keeps the Mac awake while a session is working. With the lid closed on battery power the Mac will still sleep.
 
-## Instalace na Windows (beta)
+## Install on Windows (beta)
 
-V PowerShellu (**bez** administrátora):
+In PowerShell (**not** as administrator):
 
 ```powershell
 irm https://github.com/oonnddrraass/claude-deck-releases/releases/latest/download/install.ps1 | iex
 ```
 
-Skript ověří Node.js 22+ (x64), stáhne poslední verzi pro Windows, ověří kontrolní součet, nainstaluje ji do `%LOCALAPPDATA%\Claude Deck\app`, zaregistruje naplánovanou úlohu **„Claude Deck“** (spouští se po přihlášení, běží skrytě) a vypíše párovací kód.
+The script checks Node.js 22+ (x64), downloads the latest Windows version, verifies its checksum, installs it into `%LOCALAPPDATA%\Claude Deck\app`, registers a scheduled task **"Claude Deck"** (starts at login, runs hidden) and prints a pairing code.
 
-- Konkrétní verze: `& ([scriptblock]::Create((irm …/install.ps1))) -Version 1.0.0-beta.2`
-- Na Windows na ARM (např. Parallels na Macu s Apple Silicon) nainstaluj **x64** Node.js – balíček je jen pro x64 a běží v emulaci.
-- Volitelně PowerShell 7 (`winget install Microsoft.PowerShell`) – Terminál ho pak použije místo Windows PowerShellu 5.1.
+- A specific version: `& ([scriptblock]::Create((irm …/install.ps1))) -Version 1.0.0-beta.2`
+- On Windows on ARM (e.g. Parallels on an Apple Silicon Mac) install the **x64** Node.js – the package is x64 only and runs under emulation.
+- Optionally PowerShell 7 (`winget install Microsoft.PowerShell`) – the Terminal tab then uses it instead of Windows PowerShell 5.1.
 
-Pak otevři `http://127.0.0.1:4317`, zadej kód a pokračuj přístupem z telefonu (níže, stejné jako na Macu).
+Then open `http://127.0.0.1:4317`, enter the code and continue with access from your phone (below, same as on the Mac).
 
-## Přístup z telefonu přes Tailscale
+## Access from your phone with Tailscale
 
-Jednou v [Tailscale admin konzoli](https://login.tailscale.com/admin/dns) → **DNS** zapni **MagicDNS** a **HTTPS Certificates**. Pak na počítači:
+Once, in the [Tailscale admin console](https://login.tailscale.com/admin/dns) → **DNS**, turn on **MagicDNS** and **HTTPS Certificates**. Then on the computer:
 
 ```sh
 tailscale serve --bg --https=443  http://127.0.0.1:4317   # Claude Deck
-tailscale serve --bg --https=8443 http://127.0.0.1:4318   # záložka Náhled (volitelné)
+tailscale serve --bg --https=8443 http://127.0.0.1:4318   # Preview tab (optional)
 ```
 
-Adresu Decku zjistíš přes `tailscale serve status` – vypadá jako `https://<jméno-počítače>.<tailnet>.ts.net`. Pravidla přežijí restart.
+`tailscale serve status` shows Deck's address – it looks like `https://<computer-name>.<tailnet>.ts.net`. The rules survive restarts.
 
-**Na iPhonu / iPadu:**
+**On iPhone / iPad:**
 
-1. Otevři adresu v Safari.
-2. **Sdílet → Přidat na plochu** a aplikaci otevři z plochy (jen tak chodí push notifikace).
-3. Spáruj ji kódem (viz níže) a povol notifikace.
+1. Open the address in Safari.
+2. **Share → Add to Home Screen** and open the app from the home screen (push notifications only work there).
+3. Pair it with a code (see below) and allow notifications.
 
-**Doporučeno – zámek na tvoji identitu.** Do `config.json` v datové složce (viz [Kde jsou data](#kde-jsou-data)) zapiš svůj Tailscale login:
+**Recommended – lock Deck to your identity.** Add your Tailscale login to `config.json` in the data folder (see [Where the data lives](#where-the-data-lives)):
 
 ```json
-{ "tailscaleLogin": "tvuj-login@example.com" }
+{ "tailscaleLogin": "your-login@example.com" }
 ```
 
-Login zjistíš z `tailscale status --json` (pole `LoginName`). Pak Deck pustí jen požadavky od tebe a přes `tailscale serve` – i na samotném počítači ho otevírej přes adresu `https://….ts.net`. Po změně `config.json` Deck restartuj.
+`tailscale status --json` shows your login (the `LoginName` field). Deck then accepts only requests from you that come through `tailscale serve` – so on the computer itself open it at `https://….ts.net` too. Restart Deck after changing `config.json`.
 
-> **Nikdy nepoužívej `tailscale funnel`.** Claude Deck má terminál a přístup k souborům – nesmí být na veřejném internetu.
+> **Never use `tailscale funnel`.** Claude Deck has a terminal and access to your files – it must not be on the public internet.
 
-## Spárování zařízení
+## Pairing devices
 
-Každé zařízení (telefon, tablet, další prohlížeč) se páruje šestimístným kódem, který platí 5 minut. Kód vytvoříš **jen na počítači**:
+Every device (phone, tablet, another browser) is paired with a six-digit code valid for 5 minutes. Codes can be created **only on the computer**:
 
 ```sh
 # Mac
@@ -151,47 +153,47 @@ node "$HOME/Library/Application Support/Claude Deck/app/current/server/dist/pair
 node "$env:LOCALAPPDATA\Claude Deck\app\current\server\dist\pair.js"
 ```
 
-Aplikace přidaná na plochu iPhonu má vlastní úložiště – kód zadej až v ní, ne v Safari. Po 5 chybných kódech za sebou se párování na 15 minut zablokuje. Spárovaná zařízení spravuješ v **Nastavení › Zařízení**.
+An app added to the iPhone home screen has its own storage – enter the code there, not in Safari. After 5 wrong codes in a row, pairing is blocked for 15 minutes. Paired devices are managed in **Nastavení › Zařízení** (Settings › Devices).
 
-## Aktualizace
+## Updates
 
-Deck se o nových verzích dozví sám (při startu a pak každých 6 hodin) a ukáže je v **Nastavení › O aplikaci** i jako novinku. **Aktualizovat** novou verzi stáhne, ověří kontrolní součet a nainstaluje, jakmile žádná session nepracuje. Před aktualizací zálohuje databázi; když se nová verze nespustí, vrátí se sama na předchozí.
+Deck checks for new versions on its own (at start and then every 6 hours) and shows them in **Nastavení › O aplikaci** (Settings › About) and as a news item. **Aktualizovat** (Update) downloads the new version, verifies its checksum and installs it as soon as no session is working. It backs up the database first; if the new version fails to start, Deck rolls back to the previous one by itself.
 
-Instalaci jde kdykoli opravit nebo aktualizovat i opětovným spuštěním instalačního příkazu.
+You can also repair or update the installation at any time by running the install command again.
 
-## Bezpečnost a soukromí
+## Security and privacy
 
-- **Žádný cloud Claude Decku.** Všechno běží na tvém počítači; data neopouštějí tvoje zařízení kromě komunikace Claude Code s Anthropic (stejně jako v terminálu) a push notifikací, které jdou šifrovaně přes push služby Apple / Google / Mozilla.
-- **Jen tvoje síť.** Server naslouchá na `127.0.0.1`; zvenku jen přes Tailscale. S `tailscaleLogin` jen pro tvoji identitu.
-- **Párování jen lokálně.** Párovací kód vznikne jen na počítači; zařízení dostane vlastní token, který jde v Nastavení kdykoli odebrat.
-- **Push do gitu schvaluješ ty** – Claude v Decku nepushne bez tvého potvrzení.
-- **Ověřené balíčky.** Instalátor i aktualizace kontrolují SHA-256 balíčku proti `SHA256SUMS` z releasu.
-- Claude má na počítači stejná oprávnění jako v terminálu – řiď je pravidly povolení Claude Code (v Decku **Nastavení › Povolená pravidla** a ⋯ session › **Pravidla projektu**).
+- **No Claude Deck cloud.** Everything runs on your computer; your data stays on your devices, apart from Claude Code talking to Anthropic (just as in the terminal) and push notifications, which travel encrypted through the Apple / Google / Mozilla push services.
+- **Your network only.** The server listens on `127.0.0.1`; from outside only through Tailscale. With `tailscaleLogin`, only for your identity.
+- **Local pairing.** Pairing codes are created only on the computer; each device gets its own token, which you can revoke in Settings at any time.
+- **You approve pushes** – Claude in Deck cannot `git push` without your confirmation.
+- **Verified packages.** The installer and the updater check each package's SHA-256 against the release's `SHA256SUMS`.
+- Claude has the same permissions on your computer as in the terminal – manage them with Claude Code's permission rules (in Deck: **Nastavení › Povolená pravidla** – Settings › Allowed rules, and session ⋯ › **Pravidla projektu** – Project rules).
 
-## Kde jsou data
+## Where the data lives
 
 | | Mac | Windows |
 |---|---|---|
-| Data (databáze, nastavení, přílohy) | `~/Library/Application Support/Claude Deck/` | `%LOCALAPPDATA%\Claude Deck\` |
-| Aplikace | `…/Claude Deck/app/current` | `%LOCALAPPDATA%\Claude Deck\app\current` |
-| Nastavení serveru | `…/Claude Deck/config.json` | `%LOCALAPPDATA%\Claude Deck\config.json` |
+| Data (database, settings, attachments) | `~/Library/Application Support/Claude Deck/` | `%LOCALAPPDATA%\Claude Deck\` |
+| Application | `…/Claude Deck/app/current` | `%LOCALAPPDATA%\Claude Deck\app\current` |
+| Server settings | `…/Claude Deck/config.json` | `%LOCALAPPDATA%\Claude Deck\config.json` |
 | Log | `~/Library/Logs/Claude Deck/server.log` | `%LOCALAPPDATA%\Claude Deck\Logs\server.log` |
 
-Konverzace samotné ukládá Claude Code jako obvykle do `~/.claude/projects/`. Velikost a úklid příloh: **Nastavení › Mac** (na Windows **Počítač**) **› Data Claude Decku**.
+The conversations themselves are stored by Claude Code as usual in `~/.claude/projects/`. Size and clean-up of attachments: **Nastavení › Mac** (on Windows **Počítač** – Computer) **› Data Claude Decku**.
 
-Nejdůležitější klíče `config.json` (po změně Deck restartuj):
+The most important `config.json` keys (restart Deck after a change):
 
-| Klíč | Výchozí | Význam |
+| Key | Default | Meaning |
 |---|---|---|
-| `port` | `4317` | port serveru (vždy jen `127.0.0.1`) |
-| `roots` | `["~/Projects"]` | složky, ve kterých jde zakládat sessions a procházet soubory |
-| `tailscaleLogin` | `null` | tvůj Tailscale login – zámek přístupu na tvoji identitu |
-| `idleMinutes` | `30` | po jak dlouhé nečinnosti se proces session uspí (konverzace zůstává) |
-| `attachmentMaxMb` | `500` | největší velikost jedné přílohy |
+| `port` | `4317` | server port (always `127.0.0.1` only) |
+| `roots` | `["~/Projects"]` | folders where sessions can be started and files browsed |
+| `tailscaleLogin` | `null` | your Tailscale login – locks access to your identity |
+| `idleMinutes` | `30` | idle time after which a session's process sleeps (the conversation stays) |
+| `attachmentMaxMb` | `500` | maximum size of one attachment |
 
-## Odinstalace
+## Uninstall
 
-Odebere službu, data a nastavení zůstanou:
+Removes the service; data and settings stay:
 
 ```sh
 # Mac
@@ -203,20 +205,20 @@ Odebere službu, data a nastavení zůstanou:
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Claude Deck\app\current\scripts\service-windows\uninstall.ps1"
 ```
 
-Úplné odstranění včetně dat: smaž pak složku dat z tabulky výše (Mac i `~/Library/Logs/Claude Deck`) a pravidla `tailscale serve --https=443 off` a `tailscale serve --https=8443 off`.
+To remove everything including data, then delete the data folder from the table above (on the Mac also `~/Library/Logs/Claude Deck`) and the serve rules with `tailscale serve --https=443 off` and `tailscale serve --https=8443 off`.
 
-## Řešení problémů
+## Troubleshooting
 
-| Příznak | Co zkusit |
+| Symptom | What to try |
 |---|---|
-| Aplikace hlásí „Mac je nedostupný“ | Počítač neusnul? Běží Tailscale na obou zařízeních? `tailscale serve status` ukazuje pravidlo pro 443? Podívej se do logu. |
-| Sessions hlásí chybu přihlášení | V terminálu spusť `claude` a přihlas se znovu k předplatnému. |
-| Všechny požadavky končí 401 | `tailscaleLogin` neodpovídá tvému loginu, nebo Deck otevíráš mimo `https://….ts.net`. |
-| „Příliš mnoho chybných pokusů“ při párování | Počkej 15 minut a vytvoř nový kód. |
-| Notifikace nechodí | Na iPhonu jen v aplikaci z plochy; zkontroluj **Nastavení › Upozornění** a pošli zkušební notifikaci. |
-| Terminál nejde otevřít (Mac) | Chybí `tmux`: `brew install tmux`. |
-| Náhled se z telefonu nenačte | Chybí `tailscale serve --bg --https=8443 http://127.0.0.1:4318`. |
-| Aktualizace selhala | **Nastavení › O aplikaci** napíše důvod; instalaci opraví nové spuštění instalačního příkazu. |
-| Tailscale nefunguje s firemní VPN | VPN, která posílá veškerý provoz přes sebe, odřízne Tailscale – je potřeba pro něj výjimka ve VPN. |
+| The app says the Mac is unreachable („Mac je nedostupný“) | Is the computer awake? Is Tailscale running on both devices? Does `tailscale serve status` show the 443 rule? Check the log. |
+| Sessions report a sign-in error | Run `claude` in a terminal and sign in to your subscription again. |
+| Every request ends with 401 | `tailscaleLogin` does not match your login, or you open Deck outside `https://….ts.net`. |
+| "Too many wrong attempts" when pairing | Wait 15 minutes and create a new code. |
+| No notifications | On iPhone only in the home-screen app; check **Nastavení › Upozornění** (Settings › Notifications) and send a test notification. |
+| Terminal does not open (Mac) | `tmux` is missing: `brew install tmux`. |
+| Preview does not load on the phone | The `tailscale serve --bg --https=8443 http://127.0.0.1:4318` rule is missing. |
+| An update failed | **Nastavení › O aplikaci** (Settings › About) shows the reason; running the install command again repairs the installation. |
+| Tailscale does not work alongside a corporate VPN | A VPN that routes all traffic through itself cuts Tailscale off – it needs an exception for Tailscale. |
 
-Něco nefunguje? Založ [Issue](https://github.com/oonnddrraass/claude-deck-releases/issues) s verzí (Nastavení › O aplikaci), systémem a koncem logu.
+Something not working? Open an [Issue](https://github.com/oonnddrraass/claude-deck-releases/issues) with the version (Settings › About), your system and the end of the log.
