@@ -6,7 +6,7 @@ This repository holds the **installation packages** and this guide. Downloads: [
 
 > **Status: beta.** On the Mac, Deck is in daily use. **Windows is experimental** – installation and day-to-day use have not been verified on a real machine yet; feedback is welcome in [Issues](https://github.com/oonnddrraass/claude-deck-releases/issues).
 >
-> **Language:** the app's interface is in **Czech**. Menu names below are given in Czech with an English translation, e.g. **Nastavení › O aplikaci** (Settings › About).
+> **Language:** the app is available in **English** and **Czech** – switch in **Settings › Appearance › Language**. A fresh install follows your system language (Czech → Czech, otherwise English).
 
 ## Contents
 
@@ -31,9 +31,9 @@ This repository holds the **installation packages** and this guide. Downloads: [
 - **Code at a glance** – Changes (diff), Files, Terminal and a Preview of the session's dev server; pull request and CI status, review comments, automatic fixes for failing CI.
 - **Organisation** – groups, colours, child sessions, full-text search across conversations, templates, scheduled and recurring tasks.
 - **Claude Code settings** – MCP servers (sign-in, disabling), permission rules, CLAUDE.md and memory, hooks, model choice.
-- **Usage** – token usage per session and the subscription's 5-hour window.
+- **Usage** – token usage per session, a `/context`-style breakdown of the context window, the estimated session cost and the subscription's 5-hour window.
 - **Big screens** – on a computer, sessions side by side in columns and panes, keyboard shortcuts, a ⌘K palette.
-- **iOS Simulator** (Mac) – a live, controllable preview of the simulator right in the session that uses it.
+- **Simulator** – a live, controllable preview of the iOS Simulator (Mac), Android emulators and real Android phones (over `adb`, Mac and Windows) right in the session that uses it.
 
 The full manual is inside the app under **Info**.
 
@@ -73,6 +73,7 @@ Optional tools (Deck runs without them; only the related feature is missing):
 | `ffmpeg` (`brew install ffmpeg`, `winget install Gyan.FFmpeg`) | key frames from attached videos |
 | `gh` / `glab` / `az` (signed in) | PR / MR status, CI and comments (GitHub / GitLab / Azure DevOps) |
 | Xcode | iOS Simulator (Mac only) |
+| Android SDK (`adb`, emulator – e.g. from Android Studio) | Android emulators and phones in the Simulator |
 
 ## Install on macOS
 
@@ -90,7 +91,7 @@ The script:
 4. starts Claude Deck as a service (it starts at login and restarts after a crash),
 5. prints a **pairing code**.
 
-A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.2`. Running the script again repairs or updates the installation.
+A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.3`. Running the script again repairs or updates the installation.
 
 Then open `http://127.0.0.1:4317` in a browser on the Mac, enter the code and continue with [access from your phone](#access-from-your-phone-with-tailscale).
 
@@ -106,7 +107,7 @@ irm https://github.com/oonnddrraass/claude-deck-releases/releases/latest/downloa
 
 The script checks Node.js 22+ (x64), downloads the latest Windows version, verifies its checksum, installs it into `%LOCALAPPDATA%\Claude Deck\app`, registers a scheduled task **"Claude Deck"** (starts at login, runs hidden) and prints a pairing code.
 
-- A specific version: `& ([scriptblock]::Create((irm …/install.ps1))) -Version 1.0.0-beta.2`
+- A specific version: `& ([scriptblock]::Create((irm …/install.ps1))) -Version 1.0.0-beta.3`
 - On Windows on ARM (e.g. Parallels on an Apple Silicon Mac) install the **x64** Node.js – the package is x64 only and runs under emulation.
 - Optionally PowerShell 7 (`winget install Microsoft.PowerShell`) – the Terminal tab then uses it instead of Windows PowerShell 5.1.
 
@@ -153,11 +154,11 @@ node "$HOME/Library/Application Support/Claude Deck/app/current/server/dist/pair
 node "$env:LOCALAPPDATA\Claude Deck\app\current\server\dist\pair.js"
 ```
 
-An app added to the iPhone home screen has its own storage – enter the code there, not in Safari. After 5 wrong codes in a row, pairing is blocked for 15 minutes. Paired devices are managed in **Nastavení › Zařízení** (Settings › Devices).
+An app added to the iPhone home screen has its own storage – enter the code there, not in Safari. After 5 wrong codes in a row, pairing is blocked for 15 minutes. Paired devices are managed in **Settings › Devices**.
 
 ## Updates
 
-Deck checks for new versions on its own (at start and then every 6 hours) and shows them in **Nastavení › O aplikaci** (Settings › About) and as a news item. **Aktualizovat** (Update) downloads the new version, verifies its checksum and installs it as soon as no session is working. It backs up the database first; if the new version fails to start, Deck rolls back to the previous one by itself.
+Deck checks for new versions on its own (at start and then every 6 hours) and shows them in **Settings › About** and as a news item. **Update** downloads the new version, verifies its checksum and installs it as soon as no session is working. It backs up the database first; if the new version fails to start, Deck rolls back to the previous one by itself.
 
 You can also repair or update the installation at any time by running the install command again.
 
@@ -168,7 +169,7 @@ You can also repair or update the installation at any time by running the instal
 - **Local pairing.** Pairing codes are created only on the computer; each device gets its own token, which you can revoke in Settings at any time.
 - **You approve pushes** – Claude in Deck cannot `git push` without your confirmation.
 - **Verified packages.** The installer and the updater check each package's SHA-256 against the release's `SHA256SUMS`.
-- Claude has the same permissions on your computer as in the terminal – manage them with Claude Code's permission rules (in Deck: **Nastavení › Povolená pravidla** – Settings › Allowed rules, and session ⋯ › **Pravidla projektu** – Project rules).
+- Claude has the same permissions on your computer as in the terminal – manage them with Claude Code's permission rules (in Deck: **Settings › Allowed rules** and session ⋯ › **Project rules**).
 
 ## Where the data lives
 
@@ -179,7 +180,7 @@ You can also repair or update the installation at any time by running the instal
 | Server settings | `…/Claude Deck/config.json` | `%LOCALAPPDATA%\Claude Deck\config.json` |
 | Log | `~/Library/Logs/Claude Deck/server.log` | `%LOCALAPPDATA%\Claude Deck\Logs\server.log` |
 
-The conversations themselves are stored by Claude Code as usual in `~/.claude/projects/`. Size and clean-up of attachments: **Nastavení › Mac** (on Windows **Počítač** – Computer) **› Data Claude Decku**.
+The conversations themselves are stored by Claude Code as usual in `~/.claude/projects/`. Size and clean-up of attachments: **Settings › Mac** (on Windows **Computer**) **› Claude Deck data**.
 
 The most important `config.json` keys (restart Deck after a change):
 
@@ -211,14 +212,14 @@ To remove everything including data, then delete the data folder from the table 
 
 | Symptom | What to try |
 |---|---|
-| The app says the Mac is unreachable („Mac je nedostupný“) | Is the computer awake? Is Tailscale running on both devices? Does `tailscale serve status` show the 443 rule? Check the log. |
+| The app says the Mac is unreachable | Is the computer awake? Is Tailscale running on both devices? Does `tailscale serve status` show the 443 rule? Check the log. |
 | Sessions report a sign-in error | Run `claude` in a terminal and sign in to your subscription again. |
 | Every request ends with 401 | `tailscaleLogin` does not match your login, or you open Deck outside `https://….ts.net`. |
 | "Too many wrong attempts" when pairing | Wait 15 minutes and create a new code. |
-| No notifications | On iPhone only in the home-screen app; check **Nastavení › Upozornění** (Settings › Notifications) and send a test notification. |
+| No notifications | On iPhone only in the home-screen app; check **Settings › Notifications** and send a test notification. |
 | Terminal does not open (Mac) | `tmux` is missing: `brew install tmux`. |
 | Preview does not load on the phone | The `tailscale serve --bg --https=8443 http://127.0.0.1:4318` rule is missing. |
-| An update failed | **Nastavení › O aplikaci** (Settings › About) shows the reason; running the install command again repairs the installation. |
+| An update failed | **Settings › About** shows the reason; running the install command again repairs the installation. |
 | Tailscale does not work alongside a corporate VPN | A VPN that routes all traffic through itself cuts Tailscale off – it needs an exception for Tailscale. |
 
-Something not working? Open an [Issue](https://github.com/oonnddrraass/claude-deck-releases/issues) with the version (Settings › About), your system and the end of the log.
+Something not working? Open an [Issue](https://github.com/oonnddrraass/claude-deck-releases/issues) with the version (**Settings › About**), your system and the end of the log.
