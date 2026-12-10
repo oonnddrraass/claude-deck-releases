@@ -4,7 +4,7 @@
 
 This repository holds the **installation packages** and this guide. Downloads: [Releases](https://github.com/oonnddrraass/claude-deck-releases/releases).
 
-> **Status: beta.** On the Mac, Deck is in daily use. **Windows is experimental** – installation and day-to-day use have not been verified on a real machine yet; feedback is welcome in [Issues](https://github.com/oonnddrraass/claude-deck-releases/issues).
+> **Status: beta.** On the Mac, Deck is in daily use. **Windows is experimental** – it is being tested on real computers now; feedback is welcome in [Issues](https://github.com/oonnddrraass/claude-deck-releases/issues).
 >
 > **Language:** the app is available in **English** and **Czech** – switch in **Settings › Appearance › Language**. A fresh install follows your system language (Czech → Czech, otherwise English).
 
@@ -30,6 +30,7 @@ This repository holds the **installation packages** and this guide. Downloads: [
 - **Notifications** – push notifications on iPhone, iPad and in the browser when Claude finishes or waits for you, plus a dot and a sound in the open app.
 - **Code at a glance** – Changes (diff), Files, Terminal and a Preview of the session's dev server; pull request and CI status, review comments, automatic fixes for failing CI.
 - **Organisation** – groups, colours, child sessions, full-text search across conversations, templates, scheduled and recurring tasks.
+- **Sign in to Claude from Deck** – if Claude Code on the computer is not signed in, Deck says so and lets you sign in from the app, even from your phone.
 - **Claude Code settings** – MCP servers (sign-in, disabling), permission rules, CLAUDE.md and memory, hooks, model choice.
 - **Usage** – token usage per session, a `/context`-style breakdown of the context window, the estimated session cost and the subscription's 5-hour window.
 - **Big screens** – on a computer, sessions side by side in columns and panes, keyboard shortcuts, a ⌘K palette.
@@ -61,7 +62,7 @@ The full manual is inside the app under **Info**.
 |---|---|
 | **Computer** | macOS (Apple Silicon or Intel), or Windows 10/11 x64 (beta) |
 | **Node.js 22+** | Mac: [nodejs.org](https://nodejs.org) or `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS` (the **x64** build) |
-| **Claude Code** | installed and **signed in to your subscription** – run `claude` once and sign in |
+| **Claude Code** | installed and **signed in to your subscription** on the command line (`claude auth login`; the Claude desktop app's sign-in does not count) – or sign in later from Deck |
 | **Tailscale** | on the computer and on your phone, same account – [tailscale.com](https://tailscale.com/download) |
 | **Git** | for working with repositories (Windows: `winget install Git.Git`) |
 
@@ -91,27 +92,77 @@ The script:
 4. starts Claude Deck as a service (it starts at login and restarts after a crash),
 5. prints a **pairing code**.
 
-A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.3`. Running the script again repairs or updates the installation.
+A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.4`. Running the script again repairs or updates the installation.
 
-Then open `http://127.0.0.1:4317` in a browser on the Mac, enter the code and continue with [access from your phone](#access-from-your-phone-with-tailscale).
+Then open `http://127.0.0.1:4317` in a browser on the Mac, enter the code (the pairing screen also shows the command for a new code) and continue with [access from your phone](#access-from-your-phone-with-tailscale).
 
 Deck keeps the Mac awake while a session is working. With the lid closed on battery power the Mac will still sleep.
 
 ## Install on Windows (beta)
 
-In PowerShell (**not** as administrator):
+> Windows support is new and still being verified on real computers. Please report anything that does not work for you.
+
+### Requirements
+
+- **Windows 11** (Windows 10 should work) on x64, a normal user account – no administrator rights needed (only to install for all users of the computer).
+- **Node.js 22 or newer, x64** – `winget install OpenJS.NodeJS.LTS`
+- **Git for Windows** – `winget install Git.Git`
+- **Claude Code, signed in on the command line.** Install it, then run `claude auth login` in a terminal and check with `claude auth status` (it must say `"loggedIn": true`). Signing in to the Claude desktop app is separate and does not count.
+- **Tailscale**, to reach Deck from your phone – https://tailscale.com/download/windows
+
+### Install
+
+1. Download **`ClaudeDeck-Setup-1.0.0-beta.4.exe`** from the [latest release](https://github.com/oonnddrraass/claude-deck-releases/releases/latest) and run it.
+2. The installer is not signed yet, so Windows SmartScreen may say *“Windows protected your PC”*: click **More info** › **Run anyway**. (You can check the file against `SHA256SUMS` in the release: `Get-FileHash .\ClaudeDeck-Setup-1.0.0-beta.4.exe`.)
+3. The wizard:
+   - **Prerequisites** – checks Node.js, Git, Claude Code (including whether it is signed in) and Tailscale, with download links and a **Sign in to Claude Code** button that opens `claude auth login`. **Check again** after installing something.
+   - **Project folders** – the folders Deck may start sessions in. Choose the folder that holds your projects (for example `C:\Users\you\source\repos`), not each project on its own. Under the list the wizard says how many git repositories the selected folder contains. If you pick a single project, it offers the folder above it; it asks before adding a whole drive, your user folder, Windows or Program Files; a folder inside one already listed is not added twice. You can change the folders later in Deck's Settings.
+   - Optionally **Start Claude Deck when I sign in to Windows** (on by default) and a desktop shortcut.
+   - **Finish** – Deck starts and the wizard shows a **pairing code**. Open Deck on your phone (through Tailscale) or in a browser on this PC (http://127.0.0.1:4317) and enter the code.
+
+At the start Setup asks **Install for me only** (the default) or **Install for all users**:
+
+| | For me only | For all users |
+|---|---|---|
+| App | `%LOCALAPPDATA%\Claude Deck\app` | `C:\Program Files\Claude Deck` |
+| Administrator rights | not needed | needed to install and uninstall |
+| Data, settings, paired devices, logs | `%LOCALAPPDATA%\Claude Deck` | the same – separate for every user |
+| Updates from **Settings › About** (also from the phone) | yes, no prompt | yes, no prompt – a Windows system task installs them |
+
+Choose *all users* when your company only allows programs from `Program Files` (AppLocker and similar), or for one installation on a shared computer. With an install for all users, every other user who wants Deck starts **Claude Deck** from the Start menu once: Deck sets itself up for them (their own background task, data and port) and starts. When Deck is updated, other signed-in users get the new version the next time their Deck starts.
+
+How updates for all users stay safe: the system task takes no input from users – it only installs the newest release of the official releases repository, only a version newer than the installed one, after checking it against the release's `SHA256SUMS`, and it can only roll back its own update within minutes. Users can start the task but not change it.
+
+### Using Deck on Windows
+
+- A **Claude Deck icon in the notification area** (next to the clock) shows whether Deck is running: orange = running, grey = stopped, a yellow badge = Claude Code is not signed in (sessions will fail until you sign in; the menu has **Sign in to Claude Code**).
+- Right-click the icon for: **Open Claude Deck**, **New pairing code**, **Restart**, **Stop Claude Deck** / **Start Claude Deck**, **Start at logon**, **Open log folder**, **Settings**.
+- **Claude Deck** in the Start menu starts Deck if it is not running and opens it in your browser.
+- Logs: `%LOCALAPPDATA%\Claude Deck\Logs\server.log`.
+
+### Uninstall
+
+**Settings › Apps › Installed apps › Claude Deck › Uninstall.** It stops Deck, removes the background task, the tray icon and the app, and asks whether to keep your data (sessions, paired devices, settings) for a later installation. An installation for all users is uninstalled by an administrator; it stops Deck for every user and removes it for everyone, but deletes the data of the uninstalling account only (if asked to).
+
+### Silent install (IT / scripts)
+
+```powershell
+.\ClaudeDeck-Setup-1.0.0-beta.4.exe /VERYSILENT /SUPPRESSMSGBOXES /ROOTS="C:\src;D:\work" /AUTOSTART=1
+# Uninstall, keeping the data (add /DELETEDATA to delete it):
+& "$env:LOCALAPPDATA\Claude Deck\app\setup\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
+
+# For all users (run elevated); the project folders, task and pairing code are set up for the signed-in user:
+.\ClaudeDeck-Setup-1.0.0-beta.4.exe /ALLUSERS /VERYSILENT /SUPPRESSMSGBOXES
+& "$env:ProgramFiles\Claude Deck\setup\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
+```
+
+### Alternative: PowerShell script
+
+The script installs the same app and background task for your user only (never for all users), but not yet the tray icon, the Start menu shortcut or an entry in Settings › Apps; prefer the installer (some company policies also block `irm | iex`):
 
 ```powershell
 irm https://github.com/oonnddrraass/claude-deck-releases/releases/latest/download/install.ps1 | iex
 ```
-
-The script checks Node.js 22+ (x64), downloads the latest Windows version, verifies its checksum, installs it into `%LOCALAPPDATA%\Claude Deck\app`, registers a scheduled task **"Claude Deck"** (starts at login, runs hidden) and prints a pairing code.
-
-- A specific version: `& ([scriptblock]::Create((irm …/install.ps1))) -Version 1.0.0-beta.3`
-- On Windows on ARM (e.g. Parallels on an Apple Silicon Mac) install the **x64** Node.js – the package is x64 only and runs under emulation.
-- Optionally PowerShell 7 (`winget install Microsoft.PowerShell`) – the Terminal tab then uses it instead of Windows PowerShell 5.1.
-
-Then open `http://127.0.0.1:4317`, enter the code and continue with access from your phone (below, same as on the Mac).
 
 ## Access from your phone with Tailscale
 
@@ -201,8 +252,9 @@ Removes the service; data and settings stay:
 "$HOME/Library/Application Support/Claude Deck/app/current/scripts/service/uninstall.sh"
 ```
 
+On Windows, installed with the installer: **Settings › Apps › Installed apps › Claude Deck › Uninstall** (see [Install on Windows](#install-on-windows-beta)). Installed with `install.ps1`:
+
 ```powershell
-# Windows
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Claude Deck\app\current\scripts\service-windows\uninstall.ps1"
 ```
 
@@ -213,7 +265,7 @@ To remove everything including data, then delete the data folder from the table 
 | Symptom | What to try |
 |---|---|
 | The app says the Mac is unreachable | Is the computer awake? Is Tailscale running on both devices? Does `tailscale serve status` show the 443 rule? Check the log. |
-| Sessions report a sign-in error | Run `claude` in a terminal and sign in to your subscription again. |
+| Sessions report a sign-in error | Use **Sign in to Claude** in Deck, or run `claude auth login` in a terminal. |
 | Every request ends with 401 | `tailscaleLogin` does not match your login, or you open Deck outside `https://….ts.net`. |
 | "Too many wrong attempts" when pairing | Wait 15 minutes and create a new code. |
 | No notifications | On iPhone only in the home-screen app; check **Settings › Notifications** and send a test notification. |
