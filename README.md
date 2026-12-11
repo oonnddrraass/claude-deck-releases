@@ -63,7 +63,7 @@ The full manual is inside the app under **Info**.
 | **Computer** | macOS (Apple Silicon or Intel), or Windows 10/11 x64 (beta) |
 | **Node.js 22+** | Mac: [nodejs.org](https://nodejs.org) or `brew install node`; Windows: `winget install OpenJS.NodeJS.LTS` (the **x64** build) |
 | **Claude Code** | installed and **signed in to your subscription** on the command line (`claude auth login`; the Claude desktop app's sign-in does not count) – or sign in later from Deck |
-| **Tailscale** | on the computer and on your phone, same account – [tailscale.com](https://tailscale.com/download) |
+| **Tailscale** (optional) | only to use Deck from your phone or tablet – on the computer and on the phone, same account – [tailscale.com](https://tailscale.com/download). Without it you use Deck in a browser on the computer. |
 | **Git** | for working with repositories (Windows: `winget install Git.Git`) |
 
 Optional tools (Deck runs without them; only the related feature is missing):
@@ -92,7 +92,7 @@ The script:
 4. starts Claude Deck as a service (it starts at login and restarts after a crash),
 5. prints a **pairing code**.
 
-A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.4`. Running the script again repairs or updates the installation.
+A specific version: `curl -fsSL …/install.sh | sh -s -- 1.0.0-beta.5`. Running the script again repairs or updates the installation.
 
 Then open `http://127.0.0.1:4317` in a browser on the Mac, enter the code (the pairing screen also shows the command for a new code) and continue with [access from your phone](#access-from-your-phone-with-tailscale).
 
@@ -107,18 +107,19 @@ Deck keeps the Mac awake while a session is working. With the lid closed on batt
 - **Windows 11** (Windows 10 should work) on x64, a normal user account – no administrator rights needed (only to install for all users of the computer).
 - **Node.js 22 or newer, x64** – `winget install OpenJS.NodeJS.LTS`
 - **Git for Windows** – `winget install Git.Git`
-- **Claude Code, signed in on the command line.** Install it, then run `claude auth login` in a terminal and check with `claude auth status` (it must say `"loggedIn": true`). Signing in to the Claude desktop app is separate and does not count.
-- **Tailscale**, to reach Deck from your phone – https://tailscale.com/download/windows
+- **Claude Code, signed in on the command line with your Claude subscription.** Install it, then run `claude auth login` in a terminal and check with `claude auth status` (it must say `"loggedIn": true`). Signing in to the Claude desktop app is separate and does not count, and neither does an API key (`ANTHROPIC_API_KEY`): Deck runs Claude Code with your subscription login only.
+- **Optional: Tailscale**, only if you want to use Deck from your phone – https://tailscale.com/download/windows. Without it you use Deck in a browser on this PC; you can add phone access later in Deck's **Settings › Devices › Phone access**.
 
 ### Install
 
-1. Download **`ClaudeDeck-Setup-1.0.0-beta.4.exe`** from the [latest release](https://github.com/oonnddrraass/claude-deck-releases/releases/latest) and run it.
-2. The installer is not signed yet, so Windows SmartScreen may say *“Windows protected your PC”*: click **More info** › **Run anyway**. (You can check the file against `SHA256SUMS` in the release: `Get-FileHash .\ClaudeDeck-Setup-1.0.0-beta.4.exe`.)
+1. Download **`ClaudeDeck-Setup-1.0.0-beta.5.exe`** from the [latest release](https://github.com/oonnddrraass/claude-deck-releases/releases/latest) and run it.
+2. The installer is not signed yet, so Windows SmartScreen may say *“Windows protected your PC”*: click **More info** › **Run anyway**. (You can check the file against `SHA256SUMS` in the release: `Get-FileHash .\ClaudeDeck-Setup-1.0.0-beta.5.exe`.)
 3. The wizard:
-   - **Prerequisites** – checks Node.js, Git, Claude Code (including whether it is signed in) and Tailscale, with download links and a **Sign in to Claude Code** button that opens `claude auth login`. **Check again** after installing something.
+   - **Prerequisites** – checks Node.js, Git and Claude Code (including whether it is signed in), with download links and a **Sign in to Claude Code** button that opens `claude auth login`. **Check again** after installing something. **Phone access (optional)** shows whether Tailscale is installed; **Enable access from my phone** is on when it is.
    - **Project folders** – the folders Deck may start sessions in. Choose the folder that holds your projects (for example `C:\Users\you\source\repos`), not each project on its own. Under the list the wizard says how many git repositories the selected folder contains. If you pick a single project, it offers the folder above it; it asks before adding a whole drive, your user folder, Windows or Program Files; a folder inside one already listed is not added twice. You can change the folders later in Deck's Settings.
    - Optionally **Start Claude Deck when I sign in to Windows** (on by default) and a desktop shortcut.
-   - **Finish** – Deck starts and the wizard shows a **pairing code**. Open Deck on your phone (through Tailscale) or in a browser on this PC (http://127.0.0.1:4317) and enter the code.
+   - **Finish** – Deck starts and the wizard shows a **pairing code**. Open Deck in a browser on this PC (http://127.0.0.1:4317) or on your phone (through Tailscale) and enter the code.
+   - If a step fails, Setup offers **Retry** and shows the whole error on its last page, with the command to finish the step by hand. Logs: `%LOCALAPPDATA%\Claude Deck\Logs\setup.log` and Setup's own log in `%TEMP%` (`Setup Log <date> #<n>.txt`) – please attach both to a bug report.
 
 At the start Setup asks **Install for me only** (the default) or **Install for all users**:
 
@@ -138,7 +139,8 @@ How updates for all users stay safe: the system task takes no input from users �
 - A **Claude Deck icon in the notification area** (next to the clock) shows whether Deck is running: orange = running, grey = stopped, a yellow badge = Claude Code is not signed in (sessions will fail until you sign in; the menu has **Sign in to Claude Code**).
 - Right-click the icon for: **Open Claude Deck**, **New pairing code**, **Restart**, **Stop Claude Deck** / **Start Claude Deck**, **Start at logon**, **Open log folder**, **Settings**.
 - **Claude Deck** in the Start menu starts Deck if it is not running and opens it in your browser.
-- Logs: `%LOCALAPPDATA%\Claude Deck\Logs\server.log`.
+- Logs: `%LOCALAPPDATA%\Claude Deck\Logs\server.log` (the server) and `setup.log` (the installer).
+- **Settings › Devices › Phone access** turns phone access on or off; when on it shows whether Tailscale is installed and connected, links the download, and lets you allow only your own Tailscale account (set it from your phone, through Tailscale).
 
 ### Uninstall
 
@@ -147,12 +149,12 @@ How updates for all users stay safe: the system task takes no input from users �
 ### Silent install (IT / scripts)
 
 ```powershell
-.\ClaudeDeck-Setup-1.0.0-beta.4.exe /VERYSILENT /SUPPRESSMSGBOXES /ROOTS="C:\src;D:\work" /AUTOSTART=1
+.\ClaudeDeck-Setup-1.0.0-beta.5.exe /VERYSILENT /SUPPRESSMSGBOXES /ROOTS="C:\src;D:\work" /AUTOSTART=1
 # Uninstall, keeping the data (add /DELETEDATA to delete it):
 & "$env:LOCALAPPDATA\Claude Deck\app\setup\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
 
 # For all users (run elevated); the project folders, task and pairing code are set up for the signed-in user:
-.\ClaudeDeck-Setup-1.0.0-beta.4.exe /ALLUSERS /VERYSILENT /SUPPRESSMSGBOXES
+.\ClaudeDeck-Setup-1.0.0-beta.5.exe /ALLUSERS /VERYSILENT /SUPPRESSMSGBOXES
 & "$env:ProgramFiles\Claude Deck\setup\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
 ```
 
@@ -165,6 +167,8 @@ irm https://github.com/oonnddrraass/claude-deck-releases/releases/latest/downloa
 ```
 
 ## Access from your phone with Tailscale
+
+Optional – needed only to use Deck from your phone or tablet. Turn it on in **Settings › Devices › Phone access** (the Windows installer asks too); while it is off, Deck shows no Tailscale warnings.
 
 Once, in the [Tailscale admin console](https://login.tailscale.com/admin/dns) → **DNS**, turn on **MagicDNS** and **HTTPS Certificates**. Then on the computer:
 
